@@ -1,51 +1,631 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>複利計算機</title>
-        <style>
-        body {
-            color:rgb(187, 187, 187);
-            background-color:rgb(52, 52, 52);
-        }
-        #formula {
-            position: absolute;
-            top: 10px;
-            left: 500px;
-        }
-        </style>
-    </head>
-    <body>
-        <table>
-            <table>
-                <tr>
-                    <td>起始本金</td>
-                    <td><input type="text" id="start"></td>
-                </tr>
-                <tr>
-                    <td>每年持續投入金額</td>
-                    <td><input type="text" id="yearInvestAmount"></td>
-                </tr>
-                <tr>
-                    <td>年利率(%)</td>
-                    <td><input type="text" id="interest"></td>
-                </tr>
-                <tr>
-                    <td>年期</td>
-                    <td><input type="text" id="years"></td>
-                </tr>
-              </table>
-        </table>
-        <p>計算結果：</p>
-        <p id="result"></p>
-
-        <div id="investPlot" style="height:720px;max-width:1700px"></div>
-        <div id="formula">
-            <p>第一年 = 〖 起始本金 + 每年持續投入金額 〗 * 年利率</p>
-            <p>續年 = 〖 上一年 + 每年持續投入金額 〗 * 年利率</p>
+<!doctype html>
+<html lang="zh-Hant" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>複利計算機 Pro — 複利試算・多方案比較・FIRE 目標規劃</title>
+    <meta
+      name="description"
+      content="現代化零依賴複利計算機：支援每月/每年定期定額、月/季/年複利、通膨實質購買力、內扣費用模擬、多方案比較、FIRE 目標反推與 CSV 匯出。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">
+              複利計算機 <span class="brand-badge">PRO</span>
+            </h1>
+            <p class="brand-subtitle">定期定額・通膨購買力・多方案比較・FIRE 規劃</p>
+          </div>
         </div>
 
-        <script src="https://cdn.plot.ly/plotly-2.16.1.min.js"></script>
-        <script src="calc_function.js"></script>
-    </body>
+        <nav class="nav-tabs" role="tablist" aria-label="功能切換">
+          <button type="button" class="nav-tab active" data-tab="calculator" role="tab" aria-selected="true">
+            複利試算
+          </button>
+          <button type="button" class="nav-tab" data-tab="compare" role="tab" aria-selected="false">
+            多方案比較
+          </button>
+          <button type="button" class="nav-tab" data-tab="goal" role="tab" aria-selected="false">
+            目標與 FIRE
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <div class="segmented" style="width: 112px" aria-label="幣別切換">
+            <button type="button" class="seg-btn active" data-currency="TWD">NT$</button>
+            <button type="button" class="seg-btn" data-currency="USD">US$</button>
+          </div>
+          <button type="button" id="btnShareUrl" class="btn" title="複製目前試算結果分享連結">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            分享連結
+          </button>
+          <button type="button" id="btnExportCsvTop" class="btn" title="下載逐年資產明細 CSV">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            匯出 CSV
+          </button>
+          <button type="button" id="btnThemeToggle" class="btn btn-icon" aria-label="切換深淺色主題" title="切換深淺色主題">
+            <span id="themeIcon"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- ==================== TAB 1: MAIN CALCULATOR ==================== -->
+      <section id="panel-calculator" class="tab-panel active" role="tabpanel">
+        <div class="dashboard-grid">
+          <!-- Left Control Panel -->
+          <aside class="control-panel">
+            <div class="card">
+              <div class="card-header" style="margin-bottom: 10px">
+                <h2 class="card-title">快速試算情境</h2>
+                <button type="button" id="btnResetDefaults" class="btn btn-ghost btn-sm">重設預設</button>
+              </div>
+              <div id="presetGrid" class="preset-grid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">核心投資參數</h2>
+                <span id="effectiveRateBadge" class="pill pill-indigo tabular">淨年化 7.9%</span>
+              </div>
+
+              <div class="form-stack">
+                <!-- Initial Principal -->
+                <div class="field-group">
+                  <div class="field-header">
+                    <label class="field-label" for="inputPrincipal">起始本金</label>
+                    <span id="hintPrincipal" class="field-hint tabular">NT$10.0 萬</span>
+                  </div>
+                  <div class="input-box">
+                    <span class="input-adorn currency-symbol">NT$</span>
+                    <input type="number" id="inputPrincipal" class="input-number" min="0" max="1000000000" step="10000" />
+                  </div>
+                  <input type="range" id="rangePrincipal" class="range-slider" min="0" max="5000000" step="50000" />
+                </div>
+
+                <!-- Periodic Contribution -->
+                <div class="field-group">
+                  <div class="field-header">
+                    <label class="field-label" for="inputContribution" id="labelContribution">每月持續投入</label>
+                    <span id="hintContribution" class="field-hint tabular">NT$1.0 萬 / 月</span>
+                  </div>
+                  <div class="input-box">
+                    <span class="input-adorn currency-symbol">NT$</span>
+                    <input type="number" id="inputContribution" class="input-number" min="0" max="100000000" step="1000" />
+                  </div>
+                  <input type="range" id="rangeContribution" class="range-slider" min="0" max="100000" step="1000" />
+                </div>
+
+                <!-- Contribution Frequency & Timing -->
+                <div class="two-col-mini">
+                  <div class="field-group">
+                    <span class="field-label">投入頻率</span>
+                    <div class="segmented" data-param="contributionFrequency">
+                      <button type="button" class="seg-btn active" data-value="monthly">每月定投</button>
+                      <button type="button" class="seg-btn" data-value="yearly">每年定投</button>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <span class="field-label">投入時點</span>
+                    <div class="segmented" data-param="contributionTiming">
+                      <button type="button" class="seg-btn active" data-value="beginning">期初投入</button>
+                      <button type="button" class="seg-btn" data-value="end">期末投入</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Annual Rate -->
+                <div class="field-group">
+                  <div class="field-header">
+                    <label class="field-label" for="inputAnnualRate">預期年化報酬率</label>
+                    <span id="hintAnnualRate" class="field-hint tabular">8.0%</span>
+                  </div>
+                  <div class="input-box">
+                    <input type="number" id="inputAnnualRate" class="input-number" min="-20" max="50" step="0.1" />
+                    <span class="input-adorn">%</span>
+                  </div>
+                  <input type="range" id="rangeAnnualRate" class="range-slider" min="0" max="20" step="0.5" />
+                </div>
+
+                <!-- Compounding Frequency -->
+                <div class="field-group">
+                  <span class="field-label">複利計息頻率</span>
+                  <div class="segmented" data-param="compoundingFrequency">
+                    <button type="button" class="seg-btn active" data-value="monthly">月複利</button>
+                    <button type="button" class="seg-btn" data-value="quarterly">季複利</button>
+                    <button type="button" class="seg-btn" data-value="yearly">年複利</button>
+                  </div>
+                </div>
+
+                <!-- Years -->
+                <div class="field-group">
+                  <div class="field-header">
+                    <label class="field-label" for="inputYears">投資年期</label>
+                    <span id="hintYears" class="field-hint tabular">20 年</span>
+                  </div>
+                  <div class="input-box">
+                    <input type="number" id="inputYears" class="input-number" min="1" max="80" step="1" />
+                    <span class="input-adorn">年</span>
+                  </div>
+                  <input type="range" id="rangeYears" class="range-slider" min="1" max="50" step="1" />
+                </div>
+
+                <!-- Collapsible Advanced Settings -->
+                <details class="advanced-details" id="advancedDetails">
+                  <summary class="advanced-summary">
+                    <span>進階模擬（通膨・費用・遞增・提領）</span>
+                    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </summary>
+                  <div id="advancedSummaryBadges" class="advanced-badges"></div>
+
+                  <div class="advanced-body">
+                    <div class="field-group">
+                      <div class="field-header">
+                        <label class="field-label" for="inputInflation">年通膨率（計算實質購買力）</label>
+                        <span id="hintInflation" class="field-hint tabular">2.0%</span>
+                      </div>
+                      <div class="input-box">
+                        <input type="number" id="inputInflation" class="input-number" min="0" max="20" step="0.1" />
+                        <span class="input-adorn">%</span>
+                      </div>
+                      <input type="range" id="rangeInflation" class="range-slider" min="0" max="8" step="0.1" />
+                    </div>
+
+                    <div class="field-group">
+                      <div class="field-header">
+                        <label class="field-label" for="inputExpenseRatio">年內扣費用率 / 管理費</label>
+                        <span id="hintExpenseRatio" class="field-hint tabular">0.10%</span>
+                      </div>
+                      <div class="input-box">
+                        <input type="number" id="inputExpenseRatio" class="input-number" min="0" max="10" step="0.05" />
+                        <span class="input-adorn">%</span>
+                      </div>
+                      <input type="range" id="rangeExpenseRatio" class="range-slider" min="0" max="3" step="0.05" />
+                    </div>
+
+                    <div class="field-group">
+                      <div class="field-header">
+                        <label class="field-label" for="inputContribGrowth">每年投入金額遞增（加薪調整）</label>
+                        <span id="hintContribGrowth" class="field-hint tabular">0.0%</span>
+                      </div>
+                      <div class="input-box">
+                        <input type="number" id="inputContribGrowth" class="input-number" min="0" max="30" step="0.5" />
+                        <span class="input-adorn">% / 年</span>
+                      </div>
+                      <input type="range" id="rangeContribGrowth" class="range-slider" min="0" max="15" step="0.5" />
+                    </div>
+
+                    <div class="field-group">
+                      <div class="field-header">
+                        <label class="field-label" for="inputWithdrawalRate">退休提領率（預設 4% 法則）</label>
+                        <span id="hintWithdrawalRate" class="field-hint tabular">4.0%</span>
+                      </div>
+                      <div class="input-box">
+                        <input type="number" id="inputWithdrawalRate" class="input-number" min="0.5" max="15" step="0.25" />
+                        <span class="input-adorn">% / 年</span>
+                      </div>
+                      <input type="range" id="rangeWithdrawalRate" class="range-slider" min="2" max="8" step="0.25" />
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <!-- Saved Plans Card -->
+            <div class="card">
+              <div class="card-header" style="margin-bottom: 10px">
+                <h2 class="card-title">我的儲存方案</h2>
+                <span class="field-hint">儲存在本機瀏覽器</span>
+              </div>
+              <form id="savePlanForm" class="saved-plan-form">
+                <div class="input-box" style="flex: 1">
+                  <input type="text" id="inputPlanName" class="input-text" placeholder="輸入方案名稱（例：退休存股）" maxlength="32" />
+                </div>
+                <button type="submit" class="btn btn-primary">儲存</button>
+              </form>
+              <div id="savedPlanList" class="saved-plan-list"></div>
+            </div>
+          </aside>
+
+          <!-- Right Analytics Workspace -->
+          <div class="analytics-panel">
+            <!-- 4 KPI Cards -->
+            <div class="kpi-grid">
+              <div class="kpi-card" style="--kpi-accent: var(--accent-indigo)">
+                <div class="kpi-label">
+                  <span>期末名目總資產</span>
+                  <span id="kpiMultiple" class="pill pill-indigo tabular">0.00x</span>
+                </div>
+                <div id="kpiFinalNominal" class="kpi-value tabular">-</div>
+                <div id="kpiFinalNominalExact" class="kpi-exact tabular">-</div>
+                <div class="kpi-footer">
+                  <span id="kpiTotalPrincipal" class="field-hint tabular">總投入：-</span>
+                </div>
+              </div>
+
+              <div class="kpi-card" style="--kpi-accent: var(--accent-emerald)">
+                <div class="kpi-label">
+                  <span>總複利淨報酬</span>
+                  <span id="kpiCompoundShare" class="pill pill-emerald tabular">佔 0%</span>
+                </div>
+                <div id="kpiTotalInterest" class="kpi-value tabular">-</div>
+                <div id="kpiTotalInterestExact" class="kpi-exact tabular">-</div>
+                <div class="kpi-footer">
+                  <span id="kpiReturnPct" class="field-hint tabular">累計報酬率：-</span>
+                </div>
+              </div>
+
+              <div class="kpi-card" style="--kpi-accent: var(--accent-amber)">
+                <div class="kpi-label">
+                  <span>實質購買力（扣通膨）</span>
+                  <span id="kpiInflationBadge" class="pill pill-amber tabular">通膨 2%</span>
+                </div>
+                <div id="kpiFinalReal" class="kpi-value tabular">-</div>
+                <div id="kpiFinalRealExact" class="kpi-exact tabular">-</div>
+                <div class="kpi-footer">
+                  <span id="kpiInflationErosion" class="field-hint tabular">通膨侵蝕：-</span>
+                </div>
+              </div>
+
+              <div class="kpi-card" style="--kpi-accent: var(--accent-cyan)">
+                <div class="kpi-label">
+                  <span>預估月領被動收入</span>
+                  <span id="kpiWithdrawalBadge" class="pill pill-cyan tabular">4% 法則</span>
+                </div>
+                <div id="kpiPassiveReal" class="kpi-value tabular">-</div>
+                <div id="kpiPassiveNominal" class="kpi-exact tabular">名目：- / 月</div>
+                <div class="kpi-footer">
+                  <span id="kpiFeeDrag" class="field-hint tabular">費用損耗：-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Insight + Composition Bar -->
+            <div class="card insight-card">
+              <div class="insight-row">
+                <div id="insightMessage" class="insight-text"></div>
+                <button type="button" id="btnSendToCompare" class="btn btn-sm">帶入多方案比較 →</button>
+              </div>
+              <div class="composition-bar" role="img" aria-label="期末資產組成比例">
+                <div id="compBarPrincipal" class="comp-principal" style="width: 50%"></div>
+                <div id="compBarInterest" class="comp-interest" style="width: 50%"></div>
+              </div>
+              <div class="composition-legend">
+                <div class="legend-group">
+                  <span class="legend-item">
+                    <span class="legend-dot" style="background: var(--accent-indigo)"></span>
+                    累計投入本金 <strong id="legendPrincipalPct" class="tabular">0%</strong>
+                  </span>
+                  <span class="legend-item">
+                    <span class="legend-dot" style="background: var(--accent-emerald)"></span>
+                    複利收益 <strong id="legendInterestPct" class="tabular">0%</strong>
+                  </span>
+                </div>
+                <span id="legendFeeNote" class="tabular"></span>
+              </div>
+            </div>
+
+            <!-- Interactive Chart Card -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">資產成長曲線分析</h2>
+                  <p class="card-subtitle">滑鼠移至圖表上方即可檢視各年度本金、複利與實質購買力明細</p>
+                </div>
+                <div class="chart-toolbar">
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="chkShowRealLine" checked />
+                    實質購買力線
+                  </label>
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="chkShowGrossLine" />
+                    零費用對照線
+                  </label>
+                  <div class="segmented" id="chartTypeSwitch" style="width: 170px">
+                    <button type="button" class="seg-btn active" data-chart-type="area">堆疊面積圖</button>
+                    <button type="button" class="seg-btn" data-chart-type="bar">年度長條圖</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="chart-stage" id="mainChartStage">
+                <div id="mainChartContainer"></div>
+                <div id="mainChartTooltip" class="chart-tooltip"></div>
+              </div>
+            </div>
+
+            <!-- Yearly Breakdown Table -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">逐年資產成長明細表</h2>
+                  <p class="card-subtitle">綠色標示為「複利黃金交叉」後（當年利息 ≥ 當年投入）</p>
+                </div>
+                <div class="chart-toolbar">
+                  <div class="segmented" id="tableFilterSwitch" style="width: 176px">
+                    <button type="button" class="seg-btn active" data-filter="all">全部年份</button>
+                    <button type="button" class="seg-btn" data-filter="milestone">每 5 年檢視</button>
+                  </div>
+                  <button type="button" id="btnExportCsvTable" class="btn btn-sm">匯出 CSV</button>
+                  <button type="button" id="btnToggleTable" class="btn btn-sm">收合表格</button>
+                </div>
+              </div>
+
+              <div id="yearlyTableWrap" class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>年份</th>
+                      <th>當年投入</th>
+                      <th>累計本金</th>
+                      <th>當年利息</th>
+                      <th>累計利息</th>
+                      <th>名目總資產</th>
+                      <th>實質購買力</th>
+                      <th>複利佔比</th>
+                    </tr>
+                  </thead>
+                  <tbody id="yearlyTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Dynamic Formula Card -->
+            <div class="card">
+              <div class="card-header" style="margin-bottom: 10px">
+                <h2 class="card-title">目前試算模型與公式說明</h2>
+              </div>
+              <div id="formulaGrid" class="formula-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: MULTI-SCENARIO COMPARISON ==================== -->
+      <section id="panel-compare" class="tab-panel" role="tabpanel">
+        <div class="compare-header-bar">
+          <div>
+            <h2 class="card-title" style="font-size: 1.15rem">多方案比較（A / B / C 策略對照）</h2>
+            <p class="card-subtitle">自由調整三組投資策略，觀察報酬率、投入金額或時間複利的長期差距</p>
+          </div>
+          <div class="chart-toolbar">
+            <button type="button" class="btn btn-sm" data-compare-template="rate">範本：保守/穩健/積極</button>
+            <button type="button" class="btn btn-sm" data-compare-template="contribution">範本：定期定額加碼</button>
+            <button type="button" class="btn btn-sm" data-compare-template="time">範本：早 5 年開始</button>
+            <button type="button" id="btnSyncScenarios" class="btn btn-primary btn-sm">同步為主試算參數</button>
+          </div>
+        </div>
+
+        <div id="scenarioCardsGrid" class="scenario-cards-grid"></div>
+
+        <div class="card" style="margin-bottom: 18px">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">多方案資產走勢對照圖</h2>
+              <p class="card-subtitle">懸停圖表可同步比較三個方案在同一年份的資產差距</p>
+            </div>
+            <div class="segmented" id="compareMetricSwitch" style="width: 210px">
+              <button type="button" class="seg-btn active" data-metric="nominal">名目總資產</button>
+              <button type="button" class="seg-btn" data-metric="real">實質購買力</button>
+            </div>
+          </div>
+          <div class="chart-stage" id="compareChartStage">
+            <div id="compareChartContainer"></div>
+            <div id="compareChartTooltip" class="chart-tooltip"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">方案關鍵指標對比表</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>方案名稱</th>
+                  <th>年化 / 淨報酬</th>
+                  <th>投資年期</th>
+                  <th>總投入本金</th>
+                  <th>期末名目總資產</th>
+                  <th>期末實質購買力</th>
+                  <th>與方案 A 差距</th>
+                  <th>月領被動收入(實質)</th>
+                  <th>黃金交叉年</th>
+                </tr>
+              </thead>
+              <tbody id="compareTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: GOAL SEEK & FIRE ==================== -->
+      <section id="panel-goal" class="tab-panel" role="tabpanel">
+        <div class="compare-header-bar">
+          <div>
+            <h2 class="card-title" style="font-size: 1.15rem">目標反推與 FIRE 財務自由試算</h2>
+            <p class="card-subtitle">以主試算頁面的本金、報酬率、通膨與費用設定為基礎，反推達成目標所需投入與年數</p>
+          </div>
+          <div class="segmented" id="goalModeSwitch" style="width: 280px">
+            <button type="button" class="seg-btn active" data-goal-mode="target">目標金額反推</button>
+            <button type="button" class="seg-btn" data-goal-mode="fire">FIRE 退休規劃</button>
+          </div>
+        </div>
+
+        <div class="goal-layout">
+          <!-- Left Goal Settings -->
+          <div class="card">
+            <div id="goalTargetInputs" class="form-stack">
+              <div class="card-header" style="margin-bottom: 4px">
+                <h2 class="card-title">設定資產目標</h2>
+              </div>
+              <div class="field-group">
+                <div class="field-header">
+                  <label class="field-label" for="inputGoalAmount">目標資產金額</label>
+                  <span id="hintGoalAmount" class="field-hint tabular">NT$1,000 萬</span>
+                </div>
+                <div class="input-box">
+                  <span class="input-adorn currency-symbol">NT$</span>
+                  <input type="number" id="inputGoalAmount" class="input-number" min="10000" max="10000000000" step="500000" value="10000000" />
+                </div>
+                <input type="range" id="rangeGoalAmount" class="range-slider" min="1000000" max="50000000" step="500000" value="10000000" />
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">目標計算基準</span>
+                <div class="segmented" id="goalBasisSwitch">
+                  <button type="button" class="seg-btn active" data-basis="real">實質購買力（抗通膨）</button>
+                  <button type="button" class="seg-btn" data-basis="nominal">名目帳面金額</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="goalFireInputs" class="form-stack" style="display: none">
+              <div class="card-header" style="margin-bottom: 4px">
+                <h2 class="card-title">設定理想退休生活費</h2>
+              </div>
+              <div class="field-group">
+                <div class="field-header">
+                  <label class="field-label" for="inputFireMonthly">退休後期望每月生活費（今日購買力）</label>
+                  <span id="hintFireMonthly" class="field-hint tabular">NT$5.0 萬 / 月</span>
+                </div>
+                <div class="input-box">
+                  <span class="input-adorn currency-symbol">NT$</span>
+                  <input type="number" id="inputFireMonthly" class="input-number" min="5000" max="5000000" step="5000" value="50000" />
+                </div>
+                <input type="range" id="rangeFireMonthly" class="range-slider" min="20000" max="200000" step="5000" value="50000" />
+              </div>
+
+              <div class="field-group">
+                <div class="field-header">
+                  <label class="field-label" for="inputFireSwr">安全提領率（SWR）</label>
+                  <span id="hintFireSwr" class="field-hint tabular">4.0%（25 倍年支出）</span>
+                </div>
+                <div class="input-box">
+                  <input type="number" id="inputFireSwr" class="input-number" min="2" max="8" step="0.25" value="4" />
+                  <span class="input-adorn">%</span>
+                </div>
+                <input type="range" id="rangeFireSwr" class="range-slider" min="2.5" max="6" step="0.25" value="4" />
+              </div>
+            </div>
+
+            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-subtle)">
+              <div class="card-title" style="font-size: 0.84rem; margin-bottom: 8px">引用自「複利試算」的基準條件</div>
+              <div id="goalContextSummary" class="advanced-badges" style="margin-top: 0"></div>
+            </div>
+          </div>
+
+          <!-- Right Goal Output -->
+          <div class="analytics-panel">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 id="goalHeadlineTitle" class="card-title">目標達成進度預覽</h2>
+                  <p id="goalHeadlineSub" class="card-subtitle"></p>
+                </div>
+                <span id="goalProgressBadge" class="pill pill-emerald tabular">0%</span>
+              </div>
+              <div class="fire-progress-track">
+                <div id="goalProgressFill" class="fire-progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="composition-legend" style="margin-top: 10px">
+                <span id="goalCurrentProjected" class="tabular"></span>
+                <span id="goalTargetDisplay" class="tabular"></span>
+              </div>
+            </div>
+
+            <div class="goal-result-grid">
+              <div class="kpi-card" style="--kpi-accent: var(--accent-indigo)">
+                <div class="kpi-label">
+                  <span id="goalReqLabel">若要在既定期限達標，每期需投入</span>
+                </div>
+                <div id="goalReqValue" class="kpi-value tabular">-</div>
+                <div id="goalReqSub" class="kpi-exact tabular">-</div>
+                <div class="kpi-footer" style="margin-top: 10px">
+                  <button type="button" id="btnApplyRequiredContrib" class="btn btn-primary btn-sm">
+                    一鍵套用到主試算
+                  </button>
+                </div>
+              </div>
+
+              <div class="kpi-card" style="--kpi-accent: var(--accent-emerald)">
+                <div class="kpi-label">
+                  <span>維持目前投入金額，預計達標時間</span>
+                </div>
+                <div id="goalTimeValue" class="kpi-value tabular">-</div>
+                <div id="goalTimeSub" class="kpi-exact tabular">-</div>
+                <div class="kpi-footer" style="margin-top: 10px">
+                  <button type="button" id="btnApplyRequiredYears" class="btn btn-emerald btn-sm">
+                    套用達標年數到主試算
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">不同年化報酬率下的達標速查表</h2>
+                  <p class="card-subtitle">檢視報酬率每提升 2% 對每月應投金額與達標年數的槓桿效應</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>假設年化報酬率</th>
+                      <th>扣除費用後淨年化</th>
+                      <th>期限內達標每期應投入</th>
+                      <th>維持目前投入所需時間</th>
+                    </tr>
+                  </thead>
+                  <tbody id="goalSensitivityBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>複利計算機 Pro・純靜態零依賴架構，所有運算皆於瀏覽器端即時完成。</span>
+      <span>本工具僅供財務試算與教學參考，不構成任何投資建議。</span>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
 </html>
