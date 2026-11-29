@@ -7,6 +7,7 @@ import {
   formatNumber,
   formatPercent,
   getCurrencySymbol,
+  normalizeCurrency,
 } from './format.js';
 import {
   buildYearlyCsv,
@@ -60,6 +61,7 @@ const state = {
 const $ = (id) => document.getElementById(id);
 
 const els = {
+  currencySelect: $('currencySelect'),
   themeIcon: $('themeIcon'),
   btnThemeToggle: $('btnThemeToggle'),
   btnShareUrl: $('btnShareUrl'),
@@ -272,9 +274,9 @@ function syncInputsFromState() {
     el.textContent = symbol;
   });
 
-  document.querySelectorAll('[data-currency]').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.currency === state.currency);
-  });
+  if (els.currencySelect) {
+    els.currencySelect.value = state.currency;
+  }
 
   // Update contribution slider range based on frequency
   if (p.contributionFrequency === 'yearly') {
@@ -888,15 +890,13 @@ function bindEvents() {
     btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
   });
 
-  // Currency switch
-  document.querySelectorAll('[data-currency]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.currency = btn.dataset.currency;
-      renderMainCalculator();
-      if (state.activeTab === 'compare') renderCompareView();
-      if (state.activeTab === 'goal') renderGoalView();
-      renderSavedPlans();
-    });
+  // Currency select
+  els.currencySelect.addEventListener('change', () => {
+    state.currency = normalizeCurrency(els.currencySelect.value);
+    renderMainCalculator();
+    if (state.activeTab === 'compare') renderCompareView();
+    if (state.activeTab === 'goal') renderGoalView();
+    renderSavedPlans();
   });
 
   // Theme toggle
@@ -1042,7 +1042,7 @@ function bindEvents() {
     const plan = state.savedPlans.find((p) => p.id === planId);
     if (!plan) return;
     state.params = sanitizeParams(plan.params);
-    state.currency = plan.currency || 'TWD';
+    state.currency = normalizeCurrency(plan.currency);
     renderMainCalculator();
     showToast(`已載入方案「${plan.name}」`);
   });

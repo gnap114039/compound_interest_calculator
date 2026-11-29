@@ -1,5 +1,26 @@
-export function getCurrencySymbol(currency) {
-  return currency === 'USD' ? 'US$' : 'NT$';
+export const CURRENCIES = Object.freeze({
+  TWD: { code: 'TWD', symbol: 'NT$', label: 'NT$ 新台幣 (TWD)', unitStyle: 'zh' },
+  USD: { code: 'USD', symbol: 'US$', label: 'US$ 美元 (USD)', unitStyle: 'en' },
+  MYR: { code: 'MYR', symbol: 'RM', label: 'RM 馬幣 (MYR)', unitStyle: 'en' },
+  CNY: { code: 'CNY', symbol: 'CN¥', label: 'CN¥ 人民幣 (CNY)', unitStyle: 'zh' },
+  SGD: { code: 'SGD', symbol: 'S$', label: 'S$ 新幣 (SGD)', unitStyle: 'en' },
+  HKD: { code: 'HKD', symbol: 'HK$', label: 'HK$ 港幣 (HKD)', unitStyle: 'zh' },
+  JPY: { code: 'JPY', symbol: 'JP¥', label: 'JP¥ 日圓 (JPY)', unitStyle: 'zh' },
+  EUR: { code: 'EUR', symbol: '€', label: '€ 歐元 (EUR)', unitStyle: 'en' },
+});
+
+export const CURRENCY_LIST = Object.values(CURRENCIES);
+
+export function normalizeCurrency(code) {
+  return CURRENCIES[code] ? code : 'TWD';
+}
+
+export function getCurrencyConfig(currency = 'TWD') {
+  return CURRENCIES[normalizeCurrency(currency)];
+}
+
+export function getCurrencySymbol(currency = 'TWD') {
+  return getCurrencyConfig(currency).symbol;
 }
 
 export function formatCurrency(value, currency = 'TWD', decimals = 0) {
@@ -15,12 +36,12 @@ export function formatCurrency(value, currency = 'TWD', decimals = 0) {
 }
 
 export function formatCompactCurrency(value, currency = 'TWD') {
-  const symbol = getCurrencySymbol(currency);
+  const { symbol, unitStyle } = getCurrencyConfig(currency);
   if (!Number.isFinite(value)) return `${symbol}0`;
   const sign = value < 0 ? '-' : '';
   const abs = Math.abs(value);
 
-  if (currency === 'TWD') {
+  if (unitStyle === 'zh') {
     if (abs >= 1e8) {
       return `${sign}${symbol}${(abs / 1e8).toFixed(2)} 億`;
     }
@@ -40,10 +61,11 @@ export function formatCompactCurrency(value, currency = 'TWD') {
 export function formatAxisTick(value, currency = 'TWD') {
   if (!Number.isFinite(value)) return '0';
   if (value === 0) return '0';
+  const { unitStyle } = getCurrencyConfig(currency);
   const sign = value < 0 ? '-' : '';
   const abs = Math.abs(value);
 
-  if (currency === 'TWD') {
+  if (unitStyle === 'zh') {
     if (abs >= 1e8) return `${sign}${(abs / 1e8).toFixed(1)}億`;
     if (abs >= 1e4) {
       const wan = abs / 1e4;

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { DEFAULT_PARAMS, simulateCompoundInterest } from '../js/finance.js';
+import { formatCompactCurrency, formatCurrency } from '../js/format.js';
 import { calculateFireNumber, solveRequiredContribution, solveTimeToGoal } from '../js/goalSeek.js';
 import { buildYearlyCsv, decodeStateFromSearch, encodeStateToQuery } from '../js/persistence.js';
 
@@ -178,4 +179,19 @@ test('handles extreme edge cases safely without NaN (zero inputs, 1 year, negati
   assert.ok(negRes.summary.finalNominal > 0 && negRes.summary.finalNominal < 100000);
   assert.ok(negRes.summary.finalReal < negRes.summary.finalNominal);
   assert.equal(negRes.summary.crossoverYear, null);
+});
+
+test('supports MYR, CNY, and additional currencies in formatting and URL persistence', () => {
+  assert.equal(formatCurrency(125000, 'MYR'), 'RM125,000');
+  assert.equal(formatCompactCurrency(1500000, 'MYR'), 'RM1.50M');
+  assert.equal(formatCurrency(500000, 'CNY'), 'CN¥500,000');
+  assert.equal(formatCompactCurrency(500000, 'CNY'), 'CN¥50.0 萬');
+  assert.equal(formatCurrency(1000, 'EUR'), '€1,000');
+
+  for (const cur of ['MYR', 'CNY', 'SGD', 'HKD', 'JPY', 'EUR']) {
+    const query = encodeStateToQuery({ params: DEFAULT_PARAMS, currency: cur, tab: 'calculator' });
+    const decoded = decodeStateFromSearch(`?${query}`);
+    assert.equal(decoded.currency, cur);
+  }
+  assert.equal(decodeStateFromSearch('?cur=INVALID').currency, 'TWD');
 });

@@ -1,4 +1,5 @@
 import { DEFAULT_PARAMS, sanitizeParams } from './finance.js';
+import { normalizeCurrency } from './format.js';
 
 const SAVED_PLANS_KEY = 'compound_calc_saved_plans_v2';
 const THEME_KEY = 'compound_calc_theme_v2';
@@ -31,7 +32,7 @@ export function decodeStateFromSearch(search) {
     withdrawalRate: parseNum(qs.get('wr'), DEFAULT_PARAMS.withdrawalRate),
   });
 
-  const currency = qs.get('cur') === 'USD' ? 'USD' : 'TWD';
+  const currency = normalizeCurrency(qs.get('cur'));
   const tab = tabMap[qs.get('tab')] ?? 'calculator';
 
   return { params, currency, tab };

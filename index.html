@@ -48,10 +48,16 @@
         </nav>
 
         <div class="header-actions">
-          <div class="segmented" style="width: 112px" aria-label="幣別切換">
-            <button type="button" class="seg-btn active" data-currency="TWD">NT$</button>
-            <button type="button" class="seg-btn" data-currency="USD">US$</button>
-          </div>
+          <select id="currencySelect" class="currency-select" aria-label="選擇貨幣類型" title="切換顯示幣別">
+            <option value="TWD">NT$ 新台幣 (TWD)</option>
+            <option value="USD">US$ 美元 (USD)</option>
+            <option value="MYR">RM 馬幣 (MYR)</option>
+            <option value="CNY">CN¥ 人民幣 (CNY)</option>
+            <option value="SGD">S$ 新幣 (SGD)</option>
+            <option value="HKD">HK$ 港幣 (HKD)</option>
+            <option value="JPY">JP¥ 日圓 (JPY)</option>
+            <option value="EUR">€ 歐元 (EUR)</option>
+          </select>
           <button type="button" id="btnShareUrl" class="btn" title="複製目前試算結果分享連結">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="18" cy="5" r="3"></circle>
