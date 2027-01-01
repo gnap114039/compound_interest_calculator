@@ -3,6 +3,7 @@ import { normalizeCurrency } from './format.js';
 
 const SAVED_PLANS_KEY = 'compound_calc_saved_plans_v2';
 const THEME_KEY = 'compound_calc_theme_v2';
+const MOBILE_MODE_KEY = 'compound_calc_mobile_mode_v1';
 
 function parseNum(raw, fallback) {
   if (raw === null || raw === undefined || String(raw).trim() === '') return fallback;
@@ -137,6 +138,24 @@ export function loadSavedTheme() {
 export function saveTheme(theme) {
   try {
     localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadMobileViewMode() {
+  try {
+    const stored = localStorage.getItem(MOBILE_MODE_KEY);
+    if (stored === 'full' || stored === 'simple') return stored;
+  } catch {
+    // fallback
+  }
+  return 'simple';
+}
+
+export function saveMobileViewMode(mode) {
+  try {
+    localStorage.setItem(MOBILE_MODE_KEY, mode === 'full' ? 'full' : 'simple');
   } catch {
     // Ignore
   }

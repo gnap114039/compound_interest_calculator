@@ -30,13 +30,13 @@
           </div>
           <div>
             <h1 class="brand-title">
-              複利計算機 <span class="brand-badge">PRO</span>
+              複利計算機 <span class="brand-badge hide-in-mobile-simple">PRO</span>
             </h1>
-            <p class="brand-subtitle">定期定額・通膨購買力・多方案比較・FIRE 規劃</p>
+            <p class="brand-subtitle hide-in-mobile-simple">定期定額・通膨購買力・多方案比較・FIRE 規劃</p>
           </div>
         </div>
 
-        <nav class="nav-tabs" role="tablist" aria-label="功能切換">
+        <nav class="nav-tabs hide-in-mobile-simple" role="tablist" aria-label="功能切換">
           <button type="button" class="nav-tab active" data-tab="calculator" role="tab" aria-selected="true">
             複利試算
           </button>
@@ -59,7 +59,7 @@
             <option value="JPY">JP¥ 日圓 (JPY)</option>
             <option value="EUR">€ 歐元 (EUR)</option>
           </select>
-          <button type="button" id="btnShareUrl" class="btn" title="複製目前試算結果分享連結">
+          <button type="button" id="btnShareUrl" class="btn hide-in-mobile-simple" title="複製目前試算結果分享連結">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="18" cy="5" r="3"></circle>
               <circle cx="6" cy="12" r="3"></circle>
@@ -69,13 +69,16 @@
             </svg>
             分享連結
           </button>
-          <button type="button" id="btnExportCsvTop" class="btn" title="下載逐年資產明細 CSV">
+          <button type="button" id="btnExportCsvTop" class="btn hide-in-mobile-simple" title="下載逐年資產明細 CSV">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
               <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
             匯出 CSV
+          </button>
+          <button type="button" id="btnBackToSimple" class="btn btn-sm mobile-full-only" title="切回新手簡約版">
+            簡約版
           </button>
           <button type="button" id="btnThemeToggle" class="btn btn-icon" aria-label="切換深淺色主題" title="切換深淺色主題">
             <span id="themeIcon"></span>
@@ -87,10 +90,32 @@
     <main class="app-main">
       <!-- ==================== TAB 1: MAIN CALCULATOR ==================== -->
       <section id="panel-calculator" class="tab-panel active" role="tabpanel">
+        <!-- Mobile Simplified Sticky Live Summary -->
+        <div id="mobileSimpleHero" class="mobile-simple-hero" aria-live="polite">
+          <div class="mobile-hero-top">
+            <span id="mobileHeroTitle" class="mobile-hero-label">20 年後預估總資產</span>
+            <span id="mobileHeroMultiple" class="pill pill-emerald tabular">成長 0.00 倍</span>
+          </div>
+          <div class="mobile-hero-main">
+            <strong id="mobileHeroNominal" class="mobile-hero-value tabular">-</strong>
+            <span id="mobileHeroReal" class="mobile-hero-real tabular">折合今日約 -</span>
+          </div>
+          <div class="mobile-hero-breakdown">
+            <span class="mobile-hero-stat">
+              <span class="legend-dot" style="background: var(--accent-indigo)"></span>
+              自掏本金 <strong id="mobileHeroPrincipal" class="tabular">-</strong>
+            </span>
+            <span class="mobile-hero-stat">
+              <span class="legend-dot" style="background: var(--accent-emerald)"></span>
+              複利獲利 <strong id="mobileHeroInterest" class="tabular" style="color: var(--accent-emerald)">-</strong>
+            </span>
+          </div>
+        </div>
+
         <div class="dashboard-grid">
           <!-- Left Control Panel -->
           <aside class="control-panel">
-            <div class="card">
+            <div class="card mobile-presets-card">
               <div class="card-header" style="margin-bottom: 10px">
                 <h2 class="card-title">快速試算情境</h2>
                 <button type="button" id="btnResetDefaults" class="btn btn-ghost btn-sm">重設預設</button>
@@ -101,7 +126,7 @@
             <div class="card">
               <div class="card-header">
                 <h2 class="card-title">核心投資參數</h2>
-                <span id="effectiveRateBadge" class="pill pill-indigo tabular">淨年化 7.9%</span>
+                <span id="effectiveRateBadge" class="pill pill-indigo tabular hide-in-mobile-simple">淨年化 7.9%</span>
               </div>
 
               <div class="form-stack">
@@ -132,7 +157,7 @@
                 </div>
 
                 <!-- Contribution Frequency & Timing -->
-                <div class="two-col-mini">
+                <div class="two-col-mini mobile-single-col">
                   <div class="field-group">
                     <span class="field-label">投入頻率</span>
                     <div class="segmented" data-param="contributionFrequency">
@@ -140,7 +165,7 @@
                       <button type="button" class="seg-btn" data-value="yearly">每年定投</button>
                     </div>
                   </div>
-                  <div class="field-group">
+                  <div class="field-group hide-in-mobile-simple">
                     <span class="field-label">投入時點</span>
                     <div class="segmented" data-param="contributionTiming">
                       <button type="button" class="seg-btn active" data-value="beginning">期初投入</button>
@@ -163,7 +188,7 @@
                 </div>
 
                 <!-- Compounding Frequency -->
-                <div class="field-group">
+                <div class="field-group hide-in-mobile-simple">
                   <span class="field-label">複利計息頻率</span>
                   <div class="segmented" data-param="compoundingFrequency">
                     <button type="button" class="seg-btn active" data-value="monthly">月複利</button>
@@ -186,7 +211,7 @@
                 </div>
 
                 <!-- Collapsible Advanced Settings -->
-                <details class="advanced-details" id="advancedDetails">
+                <details class="advanced-details hide-in-mobile-simple" id="advancedDetails">
                   <summary class="advanced-summary">
                     <span>進階模擬（通膨・費用・遞增・提領）</span>
                     <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -249,7 +274,7 @@
             </div>
 
             <!-- Saved Plans Card -->
-            <div class="card">
+            <div class="card hide-in-mobile-simple">
               <div class="card-header" style="margin-bottom: 10px">
                 <h2 class="card-title">我的儲存方案</h2>
                 <span class="field-hint">儲存在本機瀏覽器</span>
@@ -267,7 +292,7 @@
           <!-- Right Analytics Workspace -->
           <div class="analytics-panel">
             <!-- 3 + 2 KPI Cards -->
-            <div class="kpi-stack">
+            <div class="kpi-stack hide-in-mobile-simple">
               <div class="kpi-grid-primary">
                 <div class="kpi-card" style="--kpi-accent: var(--accent-indigo)">
                   <div class="kpi-label">
@@ -337,7 +362,7 @@
             <div class="card insight-card">
               <div class="insight-row">
                 <div id="insightMessage" class="insight-text"></div>
-                <button type="button" id="btnSendToCompare" class="btn btn-sm">帶入多方案比較 →</button>
+                <button type="button" id="btnSendToCompare" class="btn btn-sm hide-in-mobile-simple">帶入多方案比較 →</button>
               </div>
               <div class="composition-bar" role="img" aria-label="期末資產組成比例">
                 <div id="compBarPrincipal" class="comp-principal" style="width: 50%"></div>
@@ -354,7 +379,7 @@
                     複利收益 <strong id="legendInterestPct" class="tabular">0%</strong>
                   </span>
                 </div>
-                <span id="legendFeeNote" class="tabular"></span>
+                <span id="legendFeeNote" class="tabular hide-in-mobile-simple"></span>
               </div>
             </div>
 
@@ -363,9 +388,9 @@
               <div class="card-header">
                 <div>
                   <h2 class="card-title">資產成長曲線分析</h2>
-                  <p class="card-subtitle">滑鼠移至圖表上方即可檢視各年度本金、複利與實質購買力明細</p>
+                  <p class="card-subtitle">滑鼠移至或觸控圖表即可檢視各年度本金與複利成長</p>
                 </div>
-                <div class="chart-toolbar">
+                <div class="chart-toolbar hide-in-mobile-simple">
                   <label class="toggle-chip">
                     <input type="checkbox" id="chkShowRealLine" checked />
                     實質購買力線
@@ -388,7 +413,7 @@
             </div>
 
             <!-- Yearly Breakdown Table -->
-            <div class="card">
+            <div class="card hide-in-mobile-simple">
               <div class="card-header">
                 <div>
                   <h2 class="card-title">逐年資產成長明細表</h2>
@@ -424,11 +449,24 @@
             </div>
 
             <!-- Dynamic Formula Card -->
-            <div class="card">
+            <div class="card hide-in-mobile-simple">
               <div class="card-header" style="margin-bottom: 10px">
                 <h2 class="card-title">目前試算模型與公式說明</h2>
               </div>
               <div id="formulaGrid" class="formula-grid"></div>
+            </div>
+
+            <!-- Mobile Simplified Bottom Actions -->
+            <div id="mobileSimpleFooter" class="card mobile-simple-footer">
+              <div class="mobile-footer-actions">
+                <button type="button" id="btnMobileShare" class="btn" style="flex: 1; justify-content: center">
+                  分享試算結果
+                </button>
+                <button type="button" id="btnSwitchToFull" class="btn btn-primary" style="flex: 1; justify-content: center">
+                  展開完整專業版
+                </button>
+              </div>
+              <p class="mobile-footer-hint">完整專業版包含：通膨與費用進階設定、多方案比較、FIRE 退休反推、逐年明細表與 CSV 匯出</p>
             </div>
           </div>
         </div>

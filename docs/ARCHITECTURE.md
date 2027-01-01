@@ -99,6 +99,7 @@ flowchart TD
 ### 3.2 `localStorage` Keys
 - `compound_calc_saved_plans_v2`：最多保存 12 筆使用者命名方案（`{ id, name, createdAt, currency, params }`）。
 - `compound_calc_theme_v2`：`'dark'` 或 `'light'`（初次造訪會參考 `prefers-color-scheme`）。
+- `compound_calc_mobile_mode_v1`：`'simple'` 或 `'full'`（手機 `≤ 768px` 預設進入新手簡約版；若網址帶入 `tab=compare` 或 `tab=goal` 則自動以 `'full'` 開啟）。
 
 ### 3.3 CSV 匯出格式
 - 輸出前綴加上 UTF-8 BOM（`\uFEFF`），確保 macOS / Windows 版 Excel 直接雙擊開啟繁體中文欄位不會亂碼。
@@ -120,6 +121,7 @@ flowchart TD
 - **3 + 2 雙層 KPI 卡片**：第一排依「自掏腰包本金 ＋ 複利獲利 ＝ 期末名目總資產」呈現核心資產等式；第二排呈現「折合今日實質購買力」與「折合今日月領被動收入」。
 - **左側控制面板獨立滾動**：桌面版（`> 960px`）`.control-panel` 設為 `position: sticky; top: 78px; max-height: calc(100vh - 92px); overflow-y: auto; overscroll-behavior: contain;`，讓左側調參與右側看圖表互不卡住。
 - **第三頁同頁雙向編輯**：Tab 3 左側內建可編輯基準投資條件，與 Tab 1 共用 `state.params` 雙向即時同步。
+- **行動端新手簡約版（`≤ 768px`）**：透過 `@media (max-width: 768px)` 搭配 `:root:not([data-mobile-mode='full'])` 自動啟用（桌面版 `> 768px` 完全不受影響）。手機簡約版提供單排頁首、上方吸頂即時結果摘要卡（`#mobileSimpleHero`）、橫向快速情境膠囊、4 個核心輸入與乾淨堆疊面積圖，並於底部提供「展開完整專業版」與頂部「簡約版」一鍵切換。
 - **自研互動 SVG 圖表**：
   - 使用固定邏輯 `viewBox` 實現響應式縮放。
   - `computeNiceScale()` 自動計算友善 Y 軸刻度，`getYearTickStep()` 動態調整 X 軸年份間距避免重疊。

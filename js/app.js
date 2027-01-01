@@ -13,8 +13,10 @@ import {
   buildYearlyCsv,
   decodeStateFromSearch,
   encodeStateToQuery,
+  loadMobileViewMode,
   loadSavedPlans,
   loadSavedTheme,
+  saveMobileViewMode,
   savePlansToStorage,
   saveTheme,
 } from './persistence.js';
@@ -29,6 +31,8 @@ const state = {
   currency: initialUrlState.currency,
   activeTab: initialUrlState.tab,
   theme: loadSavedTheme(),
+  mobileMode:
+    initialUrlState.tab !== 'calculator' ? 'full' : loadMobileViewMode(), // 'simple' | 'full'
 
   // Chart & table UI state
   chartType: 'area', // 'area' | 'bar'
@@ -61,6 +65,17 @@ const $ = (id) => document.getElementById(id);
 
 const els = {
   currencySelect: $('currencySelect'),
+  btnBackToSimple: $('btnBackToSimple'),
+  btnSwitchToFull: $('btnSwitchToFull'),
+  btnMobileShare: $('btnMobileShare'),
+  mobileSimpleHero: $('mobileSimpleHero'),
+  mobileHeroTitle: $('mobileHeroTitle'),
+  mobileHeroMultiple: $('mobileHeroMultiple'),
+  mobileHeroNominal: $('mobileHeroNominal'),
+  mobileHeroReal: $('mobileHeroReal'),
+  mobileHeroPrincipal: $('mobileHeroPrincipal'),
+  mobileHeroInterest: $('mobileHeroInterest'),
+  mobileSimpleFooter: $('mobileSimpleFooter'),
   themeIcon: $('themeIcon'),
   btnThemeToggle: $('btnThemeToggle'),
   btnShareUrl: $('btnShareUrl'),
@@ -246,6 +261,25 @@ function syncUrlSilently() {
   }
 }
 
+const mobileMediaQuery = window.matchMedia('(max-width: 768px)');
+
+function isMobileSimpleActive() {
+  return mobileMediaQuery.matches && state.mobileMode !== 'full';
+}
+
+function applyMobileMode(mode, { persist = true } = {}) {
+  state.mobileMode = mode === 'full' ? 'full' : 'simple';
+  document.documentElement.setAttribute('data-mobile-mode', state.mobileMode);
+  if (persist) {
+    saveMobileViewMode(state.mobileMode);
+  }
+  if (state.mobileMode === 'simple' && state.activeTab !== 'calculator') {
+    setActiveTab('calculator');
+  } else {
+    renderMainCalculator();
+  }
+}
+
 function applyTheme(theme) {
   state.theme = theme;
   document.documentElement.setAttribute('data-theme', theme);
@@ -399,6 +433,17 @@ function renderMainCalculator() {
       ? `內扣費用總損耗：-${formatCompactCurrency(summary.totalFeeDrag, cur)}`
       : '內扣費用：0（無費用損耗）';
 
+  // Mobile Simplified Sticky Hero Summary
+  els.mobileHeroTitle.textContent = `${params.years} 年後預估總資產`;
+  els.mobileHeroMultiple.textContent = `成長 ${summary.multiple.toFixed(2)} 倍`;
+  els.mobileHeroNominal.textContent = formatCompactCurrency(summary.finalNominal, cur);
+  els.mobileHeroReal.textContent =
+    params.inflationRate > 0
+      ? `折合今日約 ${formatCompactCurrency(summary.finalReal, cur)}`
+      : '';
+  els.mobileHeroPrincipal.textContent = formatCompactCurrency(summary.totalPrincipal, cur);
+  els.mobileHeroInterest.textContent = `+${formatCompactCurrency(summary.totalInterest, cur)}`;
+
   // Insight & Composition Bar
   els.compBarPrincipal.style.width = `${principalPct.toFixed(1)}%`;
   els.compBarInterest.style.width = `${interestPct.toFixed(1)}%`;
@@ -418,16 +463,17 @@ function renderMainCalculator() {
       ? `內扣費用 ${params.expenseRatio.toFixed(2)}% 累計減少資產 ${formatCompactCurrency(summary.totalFeeDrag, cur)}`
       : '';
 
-  // Chart
+  // Chart (use uncluttered stacked area chart in mobile simplified mode)
+  const simpleMobile = isMobileSimpleActive();
   renderMainChart({
     container: els.mainChartContainer,
     stageEl: els.mainChartStage,
     tooltipEl: els.mainChartTooltip,
     series,
     rows,
-    chartType: state.chartType,
-    showRealLine: state.showRealLine,
-    showGrossLine: state.showGrossLine,
+    chartType: simpleMobile ? 'area' : state.chartType,
+    showRealLine: simpleMobile ? false : state.showRealLine,
+    showGrossLine: simpleMobile ? false : state.showGrossLine,
     currency: cur,
     crossoverYear: summary.crossoverYear,
   });
@@ -940,8 +986,26 @@ function bindEvents() {
 
   // Share & Export
   els.btnShareUrl.addEventListener('click', copyShareUrl);
+  els.btnMobileShare.addEventListener('click', copyShareUrl);
   els.btnExportCsvTop.addEventListener('click', exportCsv);
   els.btnExportCsvTable.addEventListener('click', exportCsv);
+
+  // Mobile Simple <-> Full mode toggle
+  els.btnSwitchToFull.addEventListener('click', () => {
+    applyMobileMode('full');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast('已切換為完整專業版（含多方案比較與 FIRE 規劃）');
+  });
+
+  els.btnBackToSimple.addEventListener('click', () => {
+    applyMobileMode('simple');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast('已切回手機簡約版');
+  });
+
+  mobileMediaQuery.addEventListener('change', () => {
+    renderMainCalculator();
+  });
 
   // Reset defaults
   els.btnResetDefaults.addEventListener('click', () => {
@@ -1263,6 +1327,7 @@ function bindEvents() {
 // ==================== BOOTSTRAP ====================
 function init() {
   applyTheme(state.theme);
+  document.documentElement.setAttribute('data-mobile-mode', state.mobileMode);
   renderPresets();
   renderSavedPlans();
   bindEvents();
