@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>複利計算機 Pro — 複利試算・多方案比較・FIRE 目標規劃</title>
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20270101" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20270101b" />
     <meta
       name="description"
       content="現代化零依賴複利計算機：支援每月/每年定期定額、月/季/年複利、通膨實質購買力、內扣費用模擬、多方案比較、FIRE 目標反推與 CSV 匯出。"
@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles/main.css?v=20270101" />
+    <link rel="stylesheet" href="./styles/main.css?v=20270101b" />
   </head>
   <body>
     <!-- Top Header -->
@@ -77,9 +77,6 @@
             </svg>
             匯出 CSV
           </button>
-          <button type="button" id="btnBackToSimple" class="btn btn-sm mobile-full-only" title="切回新手簡約版">
-            簡約版
-          </button>
           <button type="button" id="btnThemeToggle" class="btn btn-icon" aria-label="切換深淺色主題" title="切換深淺色主題">
             <span id="themeIcon"></span>
           </button>
@@ -88,6 +85,14 @@
     </header>
 
     <main class="app-main">
+      <!-- Mobile Full-Mode Return Banner (only shown on <= 768px when in full mode) -->
+      <div id="mobileFullBanner" class="mobile-full-banner mobile-full-only" role="region" aria-label="檢視模式切換">
+        <span class="mobile-full-banner-text">目前為 <strong>完整專業版</strong></span>
+        <button type="button" id="btnBackToSimple" class="btn btn-primary btn-sm">
+          ← 切回簡約版
+        </button>
+      </div>
+
       <!-- ==================== TAB 1: MAIN CALCULATOR ==================== -->
       <section id="panel-calculator" class="tab-panel active" role="tabpanel">
         <!-- Mobile Simplified Sticky Live Summary -->
@@ -738,6 +743,12 @@
           </div>
         </div>
       </section>
+      <!-- Mobile Full-Mode Bottom Return Bar -->
+      <div class="mobile-full-bottom mobile-full-only">
+        <button type="button" id="btnBackToSimpleBottom" class="btn btn-primary" style="width: 100%; justify-content: center">
+          ← 切回手機新手簡約版
+        </button>
+      </div>
     </main>
 
     <footer class="app-footer">
@@ -747,6 +758,6 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script type="module" src="./js/app.js?v=20270101"></script>
+    <script type="module" src="./js/app.js?v=20270101b"></script>
   </body>
 </html>

@@ -30,7 +30,18 @@ function getYearTickStep(totalYears) {
   return 10;
 }
 
+function isDockedTooltipMode() {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(max-width: 768px), (hover: none)').matches;
+}
+
 function positionTooltip(stageEl, tooltipEl, pointerX, pointerY) {
+  if (isDockedTooltipMode()) {
+    tooltipEl.style.left = '';
+    tooltipEl.style.top = '';
+    return;
+  }
+
   const stageRect = stageEl.getBoundingClientRect();
   const tipWidth = tooltipEl.offsetWidth || 230;
   const tipHeight = tooltipEl.offsetHeight || 160;
@@ -45,6 +56,73 @@ function positionTooltip(stageEl, tooltipEl, pointerX, pointerY) {
 
   tooltipEl.style.left = `${left}px`;
   tooltipEl.style.top = `${top}px`;
+}
+
+function bindChartInteractions({ container, stageEl, overlay, hoverLayer, tooltipEl, onPoint }) {
+  if (container._chartAbortController) {
+    container._chartAbortController.abort();
+  }
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  container._chartAbortController = controller;
+  const signalOpt = controller ? { signal: controller.signal } : undefined;
+
+  let lastTouchAt = 0;
+
+  const hideHover = () => {
+    hoverLayer.style.display = 'none';
+    tooltipEl.classList.remove('visible');
+  };
+
+  // Clear stale tooltip when chart re-renders
+  hideHover();
+
+  overlay.addEventListener(
+    'mousemove',
+    (e) => {
+      if (Date.now() - lastTouchAt < 500) return;
+      onPoint(e.clientX, e.clientY);
+    },
+    signalOpt,
+  );
+
+  overlay.addEventListener(
+    'touchstart',
+    (e) => {
+      lastTouchAt = Date.now();
+      if (e.touches[0]) onPoint(e.touches[0].clientX, e.touches[0].clientY);
+    },
+    controller ? { passive: true, signal: controller.signal } : { passive: true },
+  );
+
+  overlay.addEventListener(
+    'touchmove',
+    (e) => {
+      lastTouchAt = Date.now();
+      if (e.touches[0]) onPoint(e.touches[0].clientX, e.touches[0].clientY);
+    },
+    controller ? { passive: true, signal: controller.signal } : { passive: true },
+  );
+
+  overlay.addEventListener('mouseleave', hideHover, signalOpt);
+
+  tooltipEl.addEventListener(
+    'click',
+    (e) => {
+      if (e.target && e.target.closest && e.target.closest('.tooltip-close')) {
+        hideHover();
+      }
+    },
+    signalOpt,
+  );
+
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    const dismissOnOutside = (e) => {
+      if (stageEl.contains && !stageEl.contains(e.target)) {
+        hideHover();
+      }
+    };
+    document.addEventListener('pointerdown', dismissOnOutside, signalOpt);
+  }
 }
 
 /**
@@ -346,8 +424,8 @@ export function renderMainChart({
       : '';
     tooltipEl.innerHTML = `
       <div class="tooltip-title">
-        <span>第 ${pt.year} 年</span>
-        ${crossTag}
+        <span>第 ${pt.year} 年 ${crossTag}</span>
+        <button type="button" class="tooltip-close" aria-label="關閉數值檢視">✕</button>
       </div>
       <div class="tooltip-row">
         <span class="tooltip-key"><span class="legend-dot" style="background:#10b981"></span>名目總資產</span>
@@ -384,17 +462,13 @@ export function renderMainChart({
     positionTooltip(stageEl, tooltipEl, clientX - stageRect.left, clientY - stageRect.top);
   }
 
-  overlay.addEventListener('mousemove', (e) => handlePointer(e.clientX, e.clientY));
-  overlay.addEventListener(
-    'touchmove',
-    (e) => {
-      if (e.touches[0]) handlePointer(e.touches[0].clientX, e.touches[0].clientY);
-    },
-    { passive: true },
-  );
-  overlay.addEventListener('mouseleave', () => {
-    hoverLayer.style.display = 'none';
-    tooltipEl.classList.remove('visible');
+  bindChartInteractions({
+    container,
+    stageEl,
+    overlay,
+    hoverLayer,
+    tooltipEl,
+    onPoint: handlePointer,
   });
 }
 
@@ -541,6 +615,7 @@ export function renderCompareChart({
     tooltipEl.innerHTML = `
       <div class="tooltip-title">
         <span>第 ${year} 年（${metric === 'real' ? '實質購買力' : '名目資產'}）</span>
+        <button type="button" class="tooltip-close" aria-label="關閉數值檢視">✕</button>
       </div>
       ${rowsHtml}
     `;
@@ -550,17 +625,13 @@ export function renderCompareChart({
     positionTooltip(stageEl, tooltipEl, clientX - stageRect.left, clientY - stageRect.top);
   }
 
-  overlay.addEventListener('mousemove', (e) => handlePointer(e.clientX, e.clientY));
-  overlay.addEventListener(
-    'touchmove',
-    (e) => {
-      if (e.touches[0]) handlePointer(e.touches[0].clientX, e.touches[0].clientY);
-    },
-    { passive: true },
-  );
-  overlay.addEventListener('mouseleave', () => {
-    hoverLayer.style.display = 'none';
-    tooltipEl.classList.remove('visible');
+  bindChartInteractions({
+    container,
+    stageEl,
+    overlay,
+    hoverLayer,
+    tooltipEl,
+    onPoint: handlePointer,
   });
 }
 

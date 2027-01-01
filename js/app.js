@@ -66,6 +66,7 @@ const $ = (id) => document.getElementById(id);
 const els = {
   currencySelect: $('currencySelect'),
   btnBackToSimple: $('btnBackToSimple'),
+  btnBackToSimpleBottom: $('btnBackToSimpleBottom'),
   btnSwitchToFull: $('btnSwitchToFull'),
   btnMobileShare: $('btnMobileShare'),
   mobileSimpleHero: $('mobileSimpleHero'),
@@ -997,11 +998,14 @@ function bindEvents() {
     showToast('已切換為完整專業版（含多方案比較與 FIRE 規劃）');
   });
 
-  els.btnBackToSimple.addEventListener('click', () => {
+  const returnToSimpleMode = () => {
     applyMobileMode('simple');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     showToast('已切回手機簡約版');
-  });
+  };
+
+  els.btnBackToSimple.addEventListener('click', returnToSimpleMode);
+  els.btnBackToSimpleBottom.addEventListener('click', returnToSimpleMode);
 
   mobileMediaQuery.addEventListener('change', () => {
     renderMainCalculator();

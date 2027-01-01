@@ -971,6 +971,29 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+}
+
+.tooltip-close {
+  display: none;
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  line-height: 1;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tooltip-close:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
 }
 
 .tooltip-row {
@@ -1336,10 +1359,64 @@ body {
   text-align: center;
 }
 
+.mobile-full-banner {
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--accent-indigo-soft);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+}
+
+.mobile-full-banner-text {
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.mobile-full-bottom {
+  margin-top: 18px;
+}
+
+/* Docked non-overlapping chart tooltip for touch/mobile screens */
+@media (max-width: 768px), (hover: none) {
+  .chart-tooltip {
+    position: static;
+    left: auto !important;
+    top: auto !important;
+    width: 100%;
+    min-width: 0;
+    margin-top: 10px;
+    pointer-events: auto;
+    display: none;
+    transform: none;
+    box-shadow: none;
+    background: var(--bg-surface-elevated);
+  }
+
+  .chart-tooltip.visible {
+    display: block;
+    opacity: 1;
+  }
+
+  .tooltip-close {
+    display: inline-flex;
+  }
+}
+
 /* Mobile Simplified Mode Overrides (only active on <= 768px unless user selects full Pro mode) */
 @media (max-width: 768px) {
-  :root[data-mobile-mode='full'] .mobile-full-only {
-    display: inline-flex;
+  :root[data-mobile-mode='full'] .app-header {
+    position: static;
+  }
+
+  :root[data-mobile-mode='full'] .mobile-full-banner {
+    display: flex;
+  }
+
+  :root[data-mobile-mode='full'] .mobile-full-bottom {
+    display: block;
   }
 
   :root:not([data-mobile-mode='full']) .hide-in-mobile-simple {
