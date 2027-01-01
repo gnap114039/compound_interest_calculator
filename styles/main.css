@@ -341,9 +341,34 @@ body {
 .control-panel {
   position: sticky;
   top: 78px;
+  max-height: calc(100vh - 92px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  padding-right: 4px;
+  padding-bottom: 12px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.control-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.control-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.control-panel::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+.control-panel::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
 }
 
 .analytics-panel {
@@ -689,10 +714,22 @@ body {
   color: var(--text-muted);
 }
 
-/* KPI Grid */
-.kpi-grid {
+/* KPI Grid (3 + 2 hierarchy) */
+.kpi-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.kpi-grid-primary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.kpi-grid-secondary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -1173,8 +1210,11 @@ body {
 
 /* Responsive Breakpoints */
 @media (max-width: 1180px) {
-  .kpi-grid {
+  .kpi-grid-primary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kpi-card-hero {
+    grid-column: 1 / -1;
   }
   .scenario-cards-grid {
     grid-template-columns: 1fr;
@@ -1188,6 +1228,12 @@ body {
   }
   .control-panel {
     position: static;
+    max-height: none;
+    overflow-y: visible;
+    overscroll-behavior: auto;
+    scrollbar-gutter: auto;
+    padding-right: 0;
+    padding-bottom: 0;
   }
   .goal-result-grid {
     grid-template-columns: 1fr;
@@ -1201,8 +1247,12 @@ body {
   .app-main {
     padding: 14px 14px 40px;
   }
-  .kpi-grid {
+  .kpi-grid-primary,
+  .kpi-grid-secondary {
     grid-template-columns: 1fr;
+  }
+  .kpi-card-hero {
+    grid-column: auto;
   }
   .nav-tabs {
     width: 100%;

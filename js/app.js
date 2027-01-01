@@ -49,7 +49,6 @@ const state = {
   goalAmount: 10000000,
   goalBasis: 'real', // 'real' | 'nominal'
   fireMonthlyIncome: 50000,
-  fireSwr: 4,
 
   // Cached latest results
   lastResult: null,
@@ -114,10 +113,15 @@ const els = {
   savedPlanList: $('savedPlanList'),
 
   // KPIs
+  kpiPrincipalShare: $('kpiPrincipalShare'),
+  kpiPrincipalValue: $('kpiPrincipalValue'),
+  kpiPrincipalExact: $('kpiPrincipalExact'),
+  kpiPrincipalBreakdown: $('kpiPrincipalBreakdown'),
+
   kpiMultiple: $('kpiMultiple'),
   kpiFinalNominal: $('kpiFinalNominal'),
   kpiFinalNominalExact: $('kpiFinalNominalExact'),
-  kpiTotalPrincipal: $('kpiTotalPrincipal'),
+  kpiNominalNote: $('kpiNominalNote'),
 
   kpiCompoundShare: $('kpiCompoundShare'),
   kpiTotalInterest: $('kpiTotalInterest'),
@@ -180,7 +184,15 @@ const els = {
   inputFireSwr: $('inputFireSwr'),
   rangeFireSwr: $('rangeFireSwr'),
   hintFireSwr: $('hintFireSwr'),
-  goalContextSummary: $('goalContextSummary'),
+  goalNetRateBadge: $('goalNetRateBadge'),
+  goalFreqSwitch: $('goalFreqSwitch'),
+  goalLabelContribution: $('goalLabelContribution'),
+  goalInputPrincipal: $('goalInputPrincipal'),
+  goalInputContribution: $('goalInputContribution'),
+  goalInputAnnualRate: $('goalInputAnnualRate'),
+  goalInputYears: $('goalInputYears'),
+  goalInputInflation: $('goalInputInflation'),
+  goalInputExpenseRatio: $('goalInputExpenseRatio'),
 
   goalHeadlineTitle: $('goalHeadlineTitle'),
   goalHeadlineSub: $('goalHeadlineSub'),
@@ -347,11 +359,15 @@ function renderMainCalculator() {
   const { summary, rows, series, params } = result;
   const cur = state.currency;
 
-  // KPI 1: Final Nominal
-  els.kpiFinalNominal.textContent = formatCompactCurrency(summary.finalNominal, cur);
-  els.kpiFinalNominalExact.textContent = formatCurrency(summary.finalNominal, cur);
-  els.kpiMultiple.textContent = `${summary.multiple.toFixed(2)}x`;
-  els.kpiTotalPrincipal.textContent = `累計投入：${formatCompactCurrency(summary.totalPrincipal, cur)}`;
+  const interestPct = Math.max(0, Math.min(100, summary.compoundShare));
+  const principalPct = Math.max(0, 100 - interestPct);
+  const totalPeriodicContrib = Math.max(0, summary.totalPrincipal - params.initialPrincipal);
+
+  // KPI 1: Total Principal (Out-of-pocket)
+  els.kpiPrincipalShare.textContent = `本金佔 ${formatPercent(principalPct, 1)}`;
+  els.kpiPrincipalValue.textContent = formatCompactCurrency(summary.totalPrincipal, cur);
+  els.kpiPrincipalExact.textContent = formatCurrency(summary.totalPrincipal, cur);
+  els.kpiPrincipalBreakdown.textContent = `起始 ${formatCompactCurrency(params.initialPrincipal, cur)} ＋ 持續投入 ${formatCompactCurrency(totalPeriodicContrib, cur)}`;
 
   // KPI 2: Total Interest
   els.kpiTotalInterest.textContent = formatCompactCurrency(summary.totalInterest, cur);
@@ -359,27 +375,31 @@ function renderMainCalculator() {
   els.kpiCompoundShare.textContent = `複利佔 ${formatPercent(summary.compoundShare, 1)}`;
   els.kpiReturnPct.textContent = `累計報酬率：${formatPercent(summary.totalReturnPct, 1)}`;
 
-  // KPI 3: Real Purchasing Power
+  // KPI 3: Final Nominal
+  els.kpiFinalNominal.textContent = formatCompactCurrency(summary.finalNominal, cur);
+  els.kpiFinalNominalExact.textContent = formatCurrency(summary.finalNominal, cur);
+  els.kpiMultiple.textContent = `成長 ${summary.multiple.toFixed(2)} 倍`;
+  els.kpiNominalNote.textContent = `第 ${params.years} 年末帳面總資產`;
+
+  // KPI 4: Real Purchasing Power (Today's dollars)
   els.kpiInflationBadge.textContent = `通膨 ${params.inflationRate.toFixed(1)}%`;
   els.kpiFinalReal.textContent = formatCompactCurrency(summary.finalReal, cur);
-  els.kpiFinalRealExact.textContent = formatCurrency(summary.finalReal, cur);
+  els.kpiFinalRealExact.textContent = `相當於現在 ${formatCurrency(summary.finalReal, cur)}`;
   els.kpiInflationErosion.textContent =
     params.inflationRate > 0
-      ? `通膨侵蝕：-${formatCompactCurrency(summary.inflationErosion, cur)}`
-      : '未計入通膨折現';
+      ? `受通膨影響，購買力折減：-${formatCompactCurrency(summary.inflationErosion, cur)}`
+      : '未計入通膨折現（與名目金額相同）';
 
-  // KPI 4: Passive Income & Fee Drag
+  // KPI 5: Passive Income & Fee Drag
   els.kpiWithdrawalBadge.textContent = `${params.withdrawalRate}% 法則`;
   els.kpiPassiveReal.textContent = `${formatCompactCurrency(summary.monthlyPassiveReal, cur)} / 月`;
-  els.kpiPassiveNominal.textContent = `名目：${formatCurrency(summary.monthlyPassiveNominal, cur)} / 月`;
+  els.kpiPassiveNominal.textContent = `未來名目：${formatCurrency(summary.monthlyPassiveNominal, cur)} / 月`;
   els.kpiFeeDrag.textContent =
     summary.totalFeeDrag > 0
       ? `內扣費用總損耗：-${formatCompactCurrency(summary.totalFeeDrag, cur)}`
       : '內扣費用：0（無費用損耗）';
 
   // Insight & Composition Bar
-  const interestPct = Math.max(0, Math.min(100, summary.compoundShare));
-  const principalPct = Math.max(0, 100 - interestPct);
   els.compBarPrincipal.style.width = `${principalPct.toFixed(1)}%`;
   els.compBarInterest.style.width = `${interestPct.toFixed(1)}%`;
   els.legendPrincipalPct.textContent = `${formatPercent(principalPct, 1)}（${formatCompactCurrency(summary.totalPrincipal, cur)}）`;
@@ -644,41 +664,55 @@ function renderGoalView() {
   els.rangeGoalAmount.value = String(state.goalAmount);
   updateSliderFill(els.rangeGoalAmount);
 
-  const multiplier = Math.round(100 / Math.max(0.5, state.fireSwr));
+  const multiplier = Math.round(100 / Math.max(0.5, p.withdrawalRate));
   els.hintFireMonthly.textContent = `${formatCompactCurrency(state.fireMonthlyIncome, cur)} / 月`;
-  els.hintFireSwr.textContent = `${state.fireSwr.toFixed(2)}%（約 ${multiplier} 倍年支出）`;
+  els.hintFireSwr.textContent = `${p.withdrawalRate.toFixed(2)}%（約 ${multiplier} 倍年支出）`;
+  if (document.activeElement !== els.inputFireSwr) {
+    els.inputFireSwr.value = String(p.withdrawalRate);
+  }
   els.rangeFireMonthly.value = String(state.fireMonthlyIncome);
-  els.rangeFireSwr.value = String(state.fireSwr);
+  els.rangeFireSwr.value = String(p.withdrawalRate);
   updateSliderFill(els.rangeFireMonthly);
   updateSliderFill(els.rangeFireSwr);
 
+  // Sync bidirectional base-parameter inputs on Goal tab
+  const netRate = p.annualRate - p.expenseRatio;
+  els.goalNetRateBadge.textContent = `淨年化 ${netRate.toFixed(2)}%`;
+  els.goalLabelContribution.textContent =
+    p.contributionFrequency === 'monthly' ? '目前每月投入' : '目前每年投入';
+  els.goalFreqSwitch.querySelectorAll('.seg-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.value === p.contributionFrequency);
+  });
+
+  const goalInputPairs = [
+    [els.goalInputPrincipal, p.initialPrincipal],
+    [els.goalInputContribution, p.contributionAmount],
+    [els.goalInputAnnualRate, p.annualRate],
+    [els.goalInputYears, p.years],
+    [els.goalInputInflation, p.inflationRate],
+    [els.goalInputExpenseRatio, p.expenseRatio],
+  ];
+  for (const [el, val] of goalInputPairs) {
+    if (document.activeElement !== el) {
+      el.value = String(val);
+    }
+  }
+
   const targetAmount = isFire
-    ? calculateFireNumber(state.fireMonthlyIncome, state.fireSwr)
+    ? calculateFireNumber(state.fireMonthlyIncome, p.withdrawalRate)
     : state.goalAmount;
 
   const baseSim = simulateCompoundInterest(p);
   const projected = useReal ? baseSim.summary.finalReal : baseSim.summary.finalNominal;
   const progressPct = targetAmount > 0 ? Math.min(100, (projected / targetAmount) * 100) : 100;
 
-  // Context badges
-  els.goalContextSummary.innerHTML = [
-    `本金 ${formatCompactCurrency(p.initialPrincipal, cur)}`,
-    `目前投入 ${formatCompactCurrency(p.contributionAmount, cur)}/${p.contributionFrequency === 'monthly' ? '月' : '年'}`,
-    `報酬率 ${p.annualRate}%`,
-    `費用 ${p.expenseRatio}%`,
-    `通膨 ${p.inflationRate}%`,
-    `期限 ${p.years} 年`,
-  ]
-    .map((txt) => `<span class="mini-badge tabular">${escapeHtml(txt)}</span>`)
-    .join('');
-
   // Progress Header
   if (isFire) {
     els.goalHeadlineTitle.textContent = `FIRE 財務自由目標門檻：${formatCompactCurrency(targetAmount, cur)}`;
-    els.goalHeadlineSub.textContent = `以今日物價每月領取 ${formatCurrency(state.fireMonthlyIncome, cur)}、安全提領率 ${state.fireSwr.toFixed(2)}% 換算（已納入 ${p.inflationRate}% 通膨折現）`;
+    els.goalHeadlineSub.textContent = `以今日物價每月領取 ${formatCurrency(state.fireMonthlyIncome, cur)}、安全提領率 ${p.withdrawalRate.toFixed(2)}% 換算（已納入 ${p.inflationRate}% 通膨折現）`;
   } else {
     els.goalHeadlineTitle.textContent = `${useReal ? '實質購買力' : '名目資產'}目標進度：${formatCompactCurrency(targetAmount, cur)}`;
-    els.goalHeadlineSub.textContent = `依目前主試算條件投資 ${p.years} 年，預計可累積至 ${formatCompactCurrency(projected, cur)}`;
+    els.goalHeadlineSub.textContent = `依目前條件投資 ${p.years} 年，預計可累積至 ${formatCompactCurrency(projected, cur)}`;
   }
 
   els.goalProgressBadge.textContent = `達成率 ${formatPercent(Math.min(999, targetAmount > 0 ? (projected / targetAmount) * 100 : 100), 1)}`;
@@ -1134,7 +1168,74 @@ function bindEvents() {
 
   bindGoalPair(els.inputGoalAmount, els.rangeGoalAmount, 'goalAmount', 10000, 1e10);
   bindGoalPair(els.inputFireMonthly, els.rangeFireMonthly, 'fireMonthlyIncome', 1000, 5000000);
-  bindGoalPair(els.inputFireSwr, els.rangeFireSwr, 'fireSwr', 1, 10);
+
+  // Sync FIRE SWR bidirectionally with state.params.withdrawalRate
+  els.inputFireSwr.addEventListener('input', () => {
+    const val = Number(els.inputFireSwr.value);
+    if (els.inputFireSwr.value.trim() !== '' && Number.isFinite(val)) {
+      state.params = sanitizeParams({ ...state.params, withdrawalRate: val });
+      syncInputsFromState();
+      syncUrlSilently();
+      renderGoalView();
+    }
+  });
+  els.inputFireSwr.addEventListener('blur', () => {
+    state.params = sanitizeParams(state.params);
+    syncInputsFromState();
+    renderGoalView();
+  });
+  els.rangeFireSwr.addEventListener('input', () => {
+    const val = Number(els.rangeFireSwr.value);
+    state.params = sanitizeParams({ ...state.params, withdrawalRate: val });
+    els.inputFireSwr.value = String(state.params.withdrawalRate);
+    syncInputsFromState();
+    syncUrlSilently();
+    renderGoalView();
+  });
+
+  // Bidirectional base-parameter controls on Goal tab
+  els.goalFreqSwitch.addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    const newVal = btn.dataset.value;
+    if (newVal === state.params.contributionFrequency) return;
+    const converted =
+      newVal === 'yearly'
+        ? Math.round(state.params.contributionAmount * 12)
+        : Math.round(state.params.contributionAmount / 12);
+    state.params = sanitizeParams({
+      ...state.params,
+      contributionFrequency: newVal,
+      contributionAmount: converted,
+    });
+    syncInputsFromState();
+    syncUrlSilently();
+    renderGoalView();
+  });
+
+  const bindGoalBaseParam = (inputEl, paramKey) => {
+    inputEl.addEventListener('input', () => {
+      const val = Number(inputEl.value);
+      if (inputEl.value.trim() !== '' && Number.isFinite(val)) {
+        state.params = sanitizeParams({ ...state.params, [paramKey]: val });
+        syncInputsFromState();
+        syncUrlSilently();
+        renderGoalView();
+      }
+    });
+    inputEl.addEventListener('blur', () => {
+      state.params = sanitizeParams(state.params);
+      syncInputsFromState();
+      renderGoalView();
+    });
+  };
+
+  bindGoalBaseParam(els.goalInputPrincipal, 'initialPrincipal');
+  bindGoalBaseParam(els.goalInputContribution, 'contributionAmount');
+  bindGoalBaseParam(els.goalInputAnnualRate, 'annualRate');
+  bindGoalBaseParam(els.goalInputYears, 'years');
+  bindGoalBaseParam(els.goalInputInflation, 'inflationRate');
+  bindGoalBaseParam(els.goalInputExpenseRatio, 'expenseRatio');
 
   els.btnApplyRequiredContrib.addEventListener('click', () => {
     if (state.lastGoalRequiredContrib === null) return;

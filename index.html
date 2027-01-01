@@ -266,53 +266,69 @@
 
           <!-- Right Analytics Workspace -->
           <div class="analytics-panel">
-            <!-- 4 KPI Cards -->
-            <div class="kpi-grid">
-              <div class="kpi-card" style="--kpi-accent: var(--accent-indigo)">
-                <div class="kpi-label">
-                  <span>期末名目總資產</span>
-                  <span id="kpiMultiple" class="pill pill-indigo tabular">0.00x</span>
+            <!-- 3 + 2 KPI Cards -->
+            <div class="kpi-stack">
+              <div class="kpi-grid-primary">
+                <div class="kpi-card" style="--kpi-accent: var(--accent-indigo)">
+                  <div class="kpi-label">
+                    <span>累計投入本金（自掏腰包）</span>
+                    <span id="kpiPrincipalShare" class="pill pill-indigo tabular">佔 0%</span>
+                  </div>
+                  <div id="kpiPrincipalValue" class="kpi-value tabular">-</div>
+                  <div id="kpiPrincipalExact" class="kpi-exact tabular">-</div>
+                  <div class="kpi-footer">
+                    <span id="kpiPrincipalBreakdown" class="field-hint tabular">起始：- + 定投：-</span>
+                  </div>
                 </div>
-                <div id="kpiFinalNominal" class="kpi-value tabular">-</div>
-                <div id="kpiFinalNominalExact" class="kpi-exact tabular">-</div>
-                <div class="kpi-footer">
-                  <span id="kpiTotalPrincipal" class="field-hint tabular">總投入：-</span>
+
+                <div class="kpi-card" style="--kpi-accent: var(--accent-emerald)">
+                  <div class="kpi-label">
+                    <span>總複利淨報酬（錢滾錢）</span>
+                    <span id="kpiCompoundShare" class="pill pill-emerald tabular">複利佔 0%</span>
+                  </div>
+                  <div id="kpiTotalInterest" class="kpi-value tabular">-</div>
+                  <div id="kpiTotalInterestExact" class="kpi-exact tabular">-</div>
+                  <div class="kpi-footer">
+                    <span id="kpiReturnPct" class="field-hint tabular">累計報酬率：-</span>
+                  </div>
+                </div>
+
+                <div class="kpi-card kpi-card-hero" style="--kpi-accent: linear-gradient(90deg, var(--accent-indigo), var(--accent-emerald))">
+                  <div class="kpi-label">
+                    <span>期末名目總資產（本金＋複利）</span>
+                    <span id="kpiMultiple" class="pill pill-indigo tabular">0.00 倍</span>
+                  </div>
+                  <div id="kpiFinalNominal" class="kpi-value tabular">-</div>
+                  <div id="kpiFinalNominalExact" class="kpi-exact tabular">-</div>
+                  <div class="kpi-footer">
+                    <span id="kpiNominalNote" class="field-hint tabular">第 20 年末帳面總額</span>
+                  </div>
                 </div>
               </div>
 
-              <div class="kpi-card" style="--kpi-accent: var(--accent-emerald)">
-                <div class="kpi-label">
-                  <span>總複利淨報酬</span>
-                  <span id="kpiCompoundShare" class="pill pill-emerald tabular">佔 0%</span>
+              <div class="kpi-grid-secondary">
+                <div class="kpi-card" style="--kpi-accent: var(--accent-amber)">
+                  <div class="kpi-label">
+                    <span>實質購買力（折合今日物價）</span>
+                    <span id="kpiInflationBadge" class="pill pill-amber tabular">通膨 2%</span>
+                  </div>
+                  <div id="kpiFinalReal" class="kpi-value tabular">-</div>
+                  <div id="kpiFinalRealExact" class="kpi-exact tabular">-</div>
+                  <div class="kpi-footer">
+                    <span id="kpiInflationErosion" class="field-hint tabular">通膨侵蝕：-</span>
+                  </div>
                 </div>
-                <div id="kpiTotalInterest" class="kpi-value tabular">-</div>
-                <div id="kpiTotalInterestExact" class="kpi-exact tabular">-</div>
-                <div class="kpi-footer">
-                  <span id="kpiReturnPct" class="field-hint tabular">累計報酬率：-</span>
-                </div>
-              </div>
 
-              <div class="kpi-card" style="--kpi-accent: var(--accent-amber)">
-                <div class="kpi-label">
-                  <span>實質購買力（扣通膨）</span>
-                  <span id="kpiInflationBadge" class="pill pill-amber tabular">通膨 2%</span>
-                </div>
-                <div id="kpiFinalReal" class="kpi-value tabular">-</div>
-                <div id="kpiFinalRealExact" class="kpi-exact tabular">-</div>
-                <div class="kpi-footer">
-                  <span id="kpiInflationErosion" class="field-hint tabular">通膨侵蝕：-</span>
-                </div>
-              </div>
-
-              <div class="kpi-card" style="--kpi-accent: var(--accent-cyan)">
-                <div class="kpi-label">
-                  <span>預估月領被動收入</span>
-                  <span id="kpiWithdrawalBadge" class="pill pill-cyan tabular">4% 法則</span>
-                </div>
-                <div id="kpiPassiveReal" class="kpi-value tabular">-</div>
-                <div id="kpiPassiveNominal" class="kpi-exact tabular">名目：- / 月</div>
-                <div class="kpi-footer">
-                  <span id="kpiFeeDrag" class="field-hint tabular">費用損耗：-</span>
+                <div class="kpi-card" style="--kpi-accent: var(--accent-cyan)">
+                  <div class="kpi-label">
+                    <span>預估月領被動收入（折合今日）</span>
+                    <span id="kpiWithdrawalBadge" class="pill pill-cyan tabular">4% 法則</span>
+                  </div>
+                  <div id="kpiPassiveReal" class="kpi-value tabular">-</div>
+                  <div id="kpiPassiveNominal" class="kpi-exact tabular">未來名目：- / 月</div>
+                  <div class="kpi-footer">
+                    <span id="kpiFeeDrag" class="field-hint tabular">費用損耗：-</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -482,7 +498,7 @@
         <div class="compare-header-bar">
           <div>
             <h2 class="card-title" style="font-size: 1.15rem">目標反推與 FIRE 財務自由試算</h2>
-            <p class="card-subtitle">以主試算頁面的本金、報酬率、通膨與費用設定為基礎，反推達成目標所需投入與年數</p>
+            <p class="card-subtitle">直接在此調整目標與基準投資條件（與「複利試算」雙向即時同步），即時反推所需投入與達標年數</p>
           </div>
           <div class="segmented" id="goalModeSwitch" style="width: 280px">
             <button type="button" class="seg-btn active" data-goal-mode="target">目標金額反推</button>
@@ -547,9 +563,69 @@
               </div>
             </div>
 
-            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-subtle)">
-              <div class="card-title" style="font-size: 0.84rem; margin-bottom: 8px">引用自「複利試算」的基準條件</div>
-              <div id="goalContextSummary" class="advanced-badges" style="margin-top: 0"></div>
+            <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-subtle)">
+              <div class="card-header" style="margin-bottom: 12px">
+                <div>
+                  <h3 class="card-title" style="font-size: 0.88rem">基準投資條件</h3>
+                  <p class="card-subtitle">與「複利試算」雙向即時同步</p>
+                </div>
+                <span id="goalNetRateBadge" class="pill pill-indigo tabular">淨年化 7.9%</span>
+              </div>
+
+              <div class="form-stack" style="gap: 12px">
+                <div class="field-group">
+                  <span class="field-label">投入頻率</span>
+                  <div class="segmented" id="goalFreqSwitch">
+                    <button type="button" class="seg-btn active" data-value="monthly">每月定投</button>
+                    <button type="button" class="seg-btn" data-value="yearly">每年定投</button>
+                  </div>
+                </div>
+
+                <div class="scenario-mini-grid">
+                  <div class="field-group">
+                    <label class="field-label" for="goalInputPrincipal">起始本金</label>
+                    <div class="input-box">
+                      <span class="input-adorn currency-symbol">NT$</span>
+                      <input type="number" id="goalInputPrincipal" class="input-number" min="0" max="1000000000" step="10000" />
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="goalInputContribution" id="goalLabelContribution">目前每月投入</label>
+                    <div class="input-box">
+                      <span class="input-adorn currency-symbol">NT$</span>
+                      <input type="number" id="goalInputContribution" class="input-number" min="0" max="100000000" step="1000" />
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="goalInputAnnualRate">預期年化報酬率</label>
+                    <div class="input-box">
+                      <input type="number" id="goalInputAnnualRate" class="input-number" min="-20" max="50" step="0.1" />
+                      <span class="input-adorn">%</span>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="goalInputYears">目標投資年期</label>
+                    <div class="input-box">
+                      <input type="number" id="goalInputYears" class="input-number" min="1" max="80" step="1" />
+                      <span class="input-adorn">年</span>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="goalInputInflation">年通膨率</label>
+                    <div class="input-box">
+                      <input type="number" id="goalInputInflation" class="input-number" min="0" max="20" step="0.1" />
+                      <span class="input-adorn">%</span>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="goalInputExpenseRatio">年內扣費用率</label>
+                    <div class="input-box">
+                      <input type="number" id="goalInputExpenseRatio" class="input-number" min="0" max="10" step="0.05" />
+                      <span class="input-adorn">%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
