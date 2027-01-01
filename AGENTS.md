@@ -33,6 +33,8 @@
 3. **跨分頁雙向同步**：Tab 3（「目標與 FIRE」）的基準參數與安全提領率直接讀寫 `state.params`，修改時須同步更新 Tab 1 控件（`syncInputsFromState()`）與 URL（`syncUrlSilently()`）。
 4. **數字排版與安全性**：所有動態金額與表格數字須加上 `.tabular`（`font-variant-numeric: tabular-nums`）；任何寫入 `innerHTML` 的使用者文字（例如方案名稱、儲存方案名稱）必須經過 `escapeHtml()`。
 5. **左側面板獨立滾動**：桌面版 `.control-panel` 必須保有 `max-height`、`overflow-y: auto` 與 `overscroll-behavior: contain`，避免左側過高時卡住無法滾動；`max-width: 960px` 以下則恢復自然整頁滾動。
+6. **行動端新手簡約版與觸控圖表規則**：`≤ 768px` 預設進入簡約版（`:root:not([data-mobile-mode='full'])`），展開完整版時須保留頂部 `#mobileFullBanner` 與底部 `.mobile-full-bottom` 的切回簡約版入口；觸控裝置（`@media (max-width: 768px), (hover: none)`）的 `.chart-tooltip` 必須停靠於圖表下方不遮線，且支援 `✕` 關閉與點擊圖表外收起。
+7. **每次更新同步知識庫與靜態快取版本號**：凡涉及架構、UI 模式、計算參數、URL/`localStorage` Schema 或互動行為異動時，**務必同步更新 `docs/ARCHITECTURE.md`（以及必要時的 `AGENTS.md` / `README.md`）**；若修改 `styles/main.css`、`js/*.js` 或 `favicon.svg`，記得同步遞增 `index.html` 的 `?v=` 版本參數，避免手機主畫面捷徑讀取舊快取。
 
 ## 4. 修改後必跑驗證指令
 

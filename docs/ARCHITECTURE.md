@@ -121,11 +121,13 @@ flowchart TD
 - **3 + 2 雙層 KPI 卡片**：第一排依「自掏腰包本金 ＋ 複利獲利 ＝ 期末名目總資產」呈現核心資產等式；第二排呈現「折合今日實質購買力」與「折合今日月領被動收入」。
 - **左側控制面板獨立滾動**：桌面版（`> 960px`）`.control-panel` 設為 `position: sticky; top: 78px; max-height: calc(100vh - 92px); overflow-y: auto; overscroll-behavior: contain;`，讓左側調參與右側看圖表互不卡住。
 - **第三頁同頁雙向編輯**：Tab 3 左側內建可編輯基準投資條件，與 Tab 1 共用 `state.params` 雙向即時同步。
-- **行動端新手簡約版（`≤ 768px`）**：透過 `@media (max-width: 768px)` 搭配 `:root:not([data-mobile-mode='full'])` 自動啟用（桌面版 `> 768px` 完全不受影響）。手機簡約版提供單排頁首、上方吸頂即時結果摘要卡（`#mobileSimpleHero`）、橫向快速情境膠囊、4 個核心輸入與乾淨堆疊面積圖，並於底部提供「展開完整專業版」與頂部「簡約版」一鍵切換。
+- **行動端新手簡約版（`≤ 768px`）**：透過 `@media (max-width: 768px)` 搭配 `:root:not([data-mobile-mode='full'])` 自動啟用（桌面版 `> 768px` 完全不受影響）。
+  - 簡約版提供單排頁首、上方吸頂即時結果摘要卡（`#mobileSimpleHero`）、橫向快速情境膠囊、4 個核心輸入、乾淨 2 色堆疊面積圖，以及底部「展開完整專業版」入口。
+  - 切換至手機完整版（`data-mobile-mode="full"`）時，頁首改為 `position: static` 避免佔據畫面，並在頂部（`#mobileFullBanner`）與底部（`.mobile-full-bottom`）皆提供醒目的「`← 切回簡約版`」按鈕。
 - **自研互動 SVG 圖表**：
   - 使用固定邏輯 `viewBox` 實現響應式縮放。
   - `computeNiceScale()` 自動計算友善 Y 軸刻度，`getYearTickStep()` 動態調整 X 軸年份間距避免重疊。
-  - `positionTooltip()` 依據容器邊界自動反轉 Tooltip 方向，避免在最右側遭截斷。
+  - **桌機 vs 觸控雙模式 Tooltip**（`bindChartInteractions`）：桌機滑鼠懸停時由 `positionTooltip()` 自動計算浮動位置與右緣反轉；手機／觸控裝置（`@media (max-width: 768px), (hover: none)`）則改為停靠於圖表正下方（`position: static`），完全不遮擋線圖，支援 `touchstart`/`touchmove`、卡片右上角 `✕` 關閉與點擊圖表外自動收起，並透過 `AbortController` 避免重繪造成事件監聽洩漏。
 
 ---
 
@@ -157,3 +159,5 @@ flowchart TD
 
 - **測試**：執行 `node --test tests/finance.test.mjs`（不需安裝任何測試套件，直接採用 Node 內建 `node:test` 與 `node:assert/strict`）。
 - **部署**：`.github/workflows/static.yml` 監聽 `master` 分支推送，透過 GitHub Actions（`checkout@v4` → `configure-pages@v5` → `upload-pages-artifact@v3` → `deploy-pages@v4`）直接發布整個 repo 靜態檔至 GitHub Pages。
+- **靜態資源快取破除（Cache Busting）**：`index.html` 載入 `favicon.svg`、`styles/main.css` 與 `js/app.js` 時附加 `?v=` 版本參數（例如 `?v=20270101b`），確保手機瀏覽器與主畫面捷徑（Home Screen Shortcut）重整後立即取得最新版本。
+- **文件同步維護**：每次完成架構或功能迭代後，須同步更新 `docs/ARCHITECTURE.md`、`AGENTS.md` 與 `README.md`，保持跨 Session 知識庫與程式碼一致。
